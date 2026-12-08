@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GCP Agent Gateway 功能介紹</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #1a73e8;
+      --primary-dark: #1557b0;
+      --accent: #0d9488;
+      --border: #e2e8f0;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.05);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0f766e 100%);
+      color: #ffffff;
+      padding: 72px 0 64px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.875rem;
+      margin-bottom: 18px;
+    }
+
+    header h1 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+    }
+
+    header p {
+      max-width: 760px;
+      font-size: 1.08rem;
+      color: rgba(255, 255, 255, 0.9);
+      margin-bottom: 28px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      font-size: 0.95rem;
+      transition: transform 0.15s ease, background-color 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: #ffffff;
+      color: #0f172a;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    /* Main Section */
+    main {
+      padding: 56px 0 80px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .section-head h2 {
+      font-size: 1.75rem;
+      font-weight: 700;
+    }
+
+    .section-head p {
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    /* Filter Pills */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .filter-btn {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn.active,
+    .filter-btn:hover {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Feature Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 22px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+      border-color: #93c5fd;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: var(--primary-dark);
+    }
+
+    .card h3 {
+      font-size: 1.22rem;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 20px;
+    }
+
+    .card-link {
+      font-weight: 600;
+      color: var(--primary);
+      font-size: 0.92rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 20px;
+      max-width: 720px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 32px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+      position: relative;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+
+    .close-btn {
+      background: var(--surface-alt);
+      border: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      font-size: 1.25rem;
+      cursor: pointer;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .modal-summary {
+      font-size: 1rem;
+      color: var(--text);
+      margin-bottom: 20px;
+    }
+
+    .detail-block {
+      background: var(--surface-alt);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+
+    .detail-block h4 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--primary-dark);
+    }
+
+    .detail-block ul {
+      padding-left: 20px;
+    }
+
+    .detail-block li {
+      margin-bottom: 8px;
+      color: var(--text);
+      font-size: 0.94rem;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .doc-link {
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .doc-link:hover {
+      text-decoration: underline;
+    }
+
+    footer {
+      text-align: center;
+      padding: 28px 24px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="badge">Google Cloud · Gemini Enterprise Agent Platform</div>
+      <h1>GCP Agent Gateway 功能導覽</h1>
+      <p>
+        Agent Gateway 是專為 AI Agent 設計的網路與治理閘道，協助集中控管 Agent 的入站與出站流量、
+        身分驗證、內容安全防護、語意規則與可觀測性。點擊任一功能區塊即可查看詳細說明。
+      </p>
+      <div class="hero-actions">
+        <a href="#features" class="btn btn-primary">探索核心功能</a>
+        <a
+          href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-overview"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-secondary"
+        >
+          Google Cloud 官方文件 ↗
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="features">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>核心功能區塊</h2>
+          <p>點擊下方卡片開啟詳細功能解析、運作方式與適用情境</p>
+        </div>
+      </div>
+
+      <div class="filters" role="tablist" aria-label="功能分類篩選">
+        <button class="filter-btn active" data-category="all">全部功能</button>
+        <button class="filter-btn" data-category="security">身分與安全防護</button>
+        <button class="filter-btn" data-category="governance">治理與流量控制</button>
+        <button class="filter-btn" data-category="platform">協定、部署與觀測</button>
+      </div>
+
+      <div class="grid" id="featureGrid"></div>
+    </div>
+  </main>
+
+  <!-- Feature Detail Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <div>
+          <span class="tag" id="modalCategory"></span>
+          <h3 class="modal-title" id="modalTitle"></h3>
+        </div>
+        <button class="close-btn" id="closeModalBtn" aria-label="關閉視窗">&times;</button>
+      </div>
+      <p class="modal-summary" id="modalSummary"></p>
+      <div id="modalSections"></div>
+      <div class="modal-footer">
+        <a id="modalDocLink" href="#" target="_blank" rel="noopener noreferrer" class="doc-link">
+          查看對應官方文件 ↗
+        </a>
+        <button class="btn btn-primary" id="modalDoneBtn" style="background:#0f172a;color:#fff;">
+          關閉視窗
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    GCP Agent Gateway 功能介紹網站 · 適合搭配 GitHub Pages 靜態託管發布
+  </footer>
+
+  <script>
+    const features = [
+      {
+        id: "iam-auth",
+        category: "security",
+        categoryLabel: "身分與安全防護",
+        shortDesc: "以最小權限與 Agent 身分控管連線，預設阻擋未授權存取，並支援自訂授權引擎延伸。",
+        summary:
+          "Agent Gateway 透過 Agent Identity、Agent Registry 與 IAM Unified Access Policies 建立嚴格的存取控管，並可藉由 Service Extensions 委派給自訂授權引擎。",
+        highlights: [
+          "預設拒絕（Default Deny）：除非有明確的 IAM 政策允許，否則連線預設遭到阻擋。",
+          "工作負載綁定身分（Agent Identity）：為每個 Agent 指派可追蹤的身分（如 SPIFFE ID 或 WIF token），降低憑證遭竊風險。",
+          "Agent Registry 整合：比對已註冊的 Agent、MCP Server 與目標端點，確保僅與核准資源互動。",
+          "自訂授權引擎（Custom Authorization Engines）：透過 Service Extensions 呼叫外部或自訂授權服務進行細粒度決策。"
+        ],
+        useCases: [
+          "嚴格限制不同部門或不同任務的 AI Agent 只能存取指定的內部 API 或工具。",
+          "需要整合企業既有外部授權決策引擎（OPA、自建政策服務或 IAP）的場景。"
+        ],
+        docUrl: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-overview"
+      },
+      {
+        id: "model-armor",
+        category: "security",
+        categoryLabel: "身分與安全防護",
+        shortDesc: "即時掃描使用者輸入與工具回應，防範 Prompt Injection、越權與敏感資料外洩。",
+        summary:
+          "將 Model Armor 套用至 Agent Gateway，可在請求與回應流經閘道時進行即時安全檢測，降低惡意指令注入與資料外洩風險。",
+        highlights: [
+          "即時內容掃描：檢查傳入的使用者提示詞（Prompts）與傳出／回傳的工具與模型內容。",
+          "防禦 Prompt Injection 與 Jailbreak：攔截試圖劫持 Agent 行為或繞過限制的惡意指令。",
+          "敏感資料外洩防護（DLP / Sensitive Data Protection）：在資料離開邊界前偵測並阻擋機敏資訊外流。"
+        ],
+        useCases: [
+          "面向外部使用者或處理企業敏感資料（PII、內部機密）的 Agent 服務。",
+          "需要集中套用一致安全過濾規則，而不必在每個 Agent 程式碼中重複實作檢查邏輯。"
+        ],
+        docUrl: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-overview"
+      },
+      {
+        id: "semantic-token",
+        category: "governance",
+        categoryLabel: "治理與流量控制",
+        shortDesc: "以自然語言定義語意治理規則，並透過 Token 管理政策控管用量與成本。",
+        summary:
+          "除了傳統網路與身分規則外，Agent Gateway 支援以自然語言描述業務限制，並提供 Token 管理政策以監控與限制 LLM 消耗。",
+        highlights: [
+          "語意治理政策（Semantic Governance Policies）：以自然語言撰寫執行期規則，限制不安全的工具組合或高風險動作。",
+          "Token 管理政策（Token Management Policies）：追蹤不同 Agent 或應用的 LLM Token 消耗並歸屬成本。",
+          "共用 Token 預算控管：避免 Agent 迴圈或異常流量造成 Token 暴衝與非預期帳單。"
+        ],
+        useCases: [
+          "防止 Agent 在單一工作流中連續呼叫高成本模型或執行危險的工具操作組合。",
+          "跨團隊共用 Agent 平台時，需要為各應用設定明確的 Token 預算上限。"
+        ],
+        docUrl: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-overview"
+      },
+      {
+        id: "traffic-paths",
+        category: "governance",
+        categoryLabel: "治理與流量控制",
+        shortDesc: "涵蓋 Client-to-Agent 入站與 Agent-to-Anywhere 出站兩大核心治理路徑。",
+        summary:
+          "Agent Gateway 針對客戶端連入 Agent（Client-to-Agent）與 Agent 對外連線（Agent-to-Anywhere）提供對應的身分與政策檢核流程。",
+        highlights: [
+          "Client-to-Agent（入站治理）：驗證呼叫端或使用者身分、執行入站安全掃描與政策檢查後再轉送至目標 Agent。",
+          "Agent-to-Anywhere（出站治理）：驗證 Agent 身分、比對 Agent Registry 目標，並檢查出站工具呼叫或外部端點連線。",
+          "集中式網路政策：安全團隊可集中管理流量規則，減少開發者自行維護底層網路組態的負擔。"
+        ],
+        useCases: [
+          "治理 Gemini Enterprise 或外部應用呼叫 Agent 的入口流量。",
+          "控管 Agent 存取外部 SaaS API、MCP Server 或其他 Agent 的出口流量。"
+        ],
+        docUrl: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-overview"
+      },
+      {
+        id: "protocols-deployment",
+        category: "platform",
+        categoryLabel: "協定、部署與觀測",
+        shortDesc: "支援 MCP、A2A、REST 與 gRPC，並可搭配 Agent Runtime、GKE、Cloud Run 與跨雲部署。",
+        summary:
+          "無論 Agent 運行於 Google 託管環境、GKE、Cloud Run 或其他雲端／地端環境，Agent Gateway 皆提供相應的協定支援與部署模式。",
+        highlights: [
+          "支援多元 Agent 協定：涵蓋 Model Context Protocol（MCP，支援 SSE 與 HTTP POST）、Agent-to-Agent（A2A）以及 HTTP/1.1、HTTP/2（gRPC）。",
+          "Google 託管部署：適用於 Agent Runtime 與 Gemini Enterprise，由 Google 管理閘道與 Proxy 基礎架構。",
+          "GKE 與 Cloud Run 整合：可搭配 GKE Gateway API、Application Load Balancer、Secure Web Proxy 或 ambient networking 路由流量。",
+          "跨雲治理（Cross-cloud）：將一致的治理政策、Registry 與可觀測性延伸至 GCP 以外的 Kubernetes 環境。"
+        ],
+        useCases: [
+          "混合雲或多雲架構中，希望以單一治理視角管理分散在不同環境的 Agent。",
+          "使用 MCP 工具呼叫或 A2A 多 Agent 協作的企業級應用。"
+        ],
+        docUrl: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-overview"
+      },
+      {
+        id: "observability",
+        category: "platform",
+        categoryLabel: "協定、部署與觀測",
+        shortDesc: "於網路層產生 Agent 互動遙測資料，匯出至 Agent Observability 進行追蹤與稽核。",
+        summary:
+          "Agent Gateway 在網路層記錄 Agent 互動的遙測資訊，協助團隊掌握工具呼叫、政策決策、延遲與執行軌跡。",
+        highlights: [
+          "網路層遙測收集：捕捉 Agent 與客戶端、工具、服務之間的互動紀錄與指標。",
+          "端到端追蹤與稽核：協助排查連線阻擋原因、分析延遲瓶頸並留存合規稽核軌跡。",
+          "跨執行環境整合：可與 Cloud Logging / Cloud Trace 及 Agent Observability 工具搭配使用。"
+        ],
+        useCases: [
+          "當 Agent 呼叫工具失敗或被政策拒絕時，快速定位是身分、授權還是內容安全規則攔截。",
+          "建立企業內部 AI Agent 活動稽核與維運監控儀表板。"
+        ],
+        docUrl: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-overview"
+      }
+    ];
+
+    const featureGrid = document.getElementById("featureGrid");
+    const filterButtons = document.querySelectorAll(".filter-btn");
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const modalCategory = document.getElementById("modalCategory");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalSummary = document.getElementById("modalSummary");
+    const modalSections = document.getElementById("modalSections");
+    const modalDocLink = document.getElementById("modalDocLink");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const modalDoneBtn = document.getElementById("modalDoneBtn");
+
+    function getTitleById(id) {
+      const map = {
+        "iam-auth": "IAM 統一存取與自訂授權",
+        "model-armor": "Model Armor 內容安全防護",
+        "semantic-token": "語意治理與 Token 管理政策",
+        "traffic-paths": "Client-to-Agent 與 Agent-to-Anywhere 路徑",
+        "protocols-deployment": "MCP / A2A 協定與多環境部署",
+        "observability": "Agent Observability 可觀測性"
+      };
+      return map[id] || id;
+    }
+
+    function renderFeatures(category = "all") {
+      const filtered =
+        category === "all"
+          ? features
+          : features.filter((item) => item.category === category);
+
+      featureGrid.innerHTML = filtered
+        .map(
+          (item) => `
+          <article class="card" data-id="${item.id}" tabindex="0" role="button" aria-label="查看 ${getTitleById(item.id)} 詳細內容">
+            <div>
+              <div class="card-top">
+                <span class="tag">${item.categoryLabel}</span>
+              </div>
+              <h3>${getTitleById(item.id)}</h3>
+              <p>${item.shortDesc}</p>
+            </div>
+            <span class="card-link">查看詳細說明 →</span>
+          </article>
+        `
+        )
+        .join("");
+
+      document.querySelectorAll(".card").forEach((card) => {
+        const openHandler = () => openModal(card.dataset.id);
+        card.addEventListener("click", openHandler);
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openHandler();
+          }
+        });
+      });
+    }
+
+    function openModal(id) {
+      const item = features.find((f) => f.id === id);
+      if (!item) return;
+
+      modalCategory.textContent = item.categoryLabel;
+      modalTitle.textContent = getTitleById(item.id);
+      modalSummary.textContent = item.summary;
+      modalDocLink.href = item.docUrl;
+
+      modalSections.innerHTML = `
+        <div class="detail-block">
+          <h4>核心機制與重點</h4>
+          <ul>
+            ${item.highlights.map((h) => `<li>${h}</li>`).join("")}
+          </ul>
+        </div>
+        <div class="detail-block">
+          <h4>常見應用情境</h4>
+          <ul>
+            ${item.useCases.map((u) => `<li>${u}</li>`).join("")}
+          </ul>
+        </div>
+      `;
+
+      modalBackdrop.classList.add("open");
+      modalBackdrop.setAttribute("aria-hidden", "false");
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove("open");
+      modalBackdrop.setAttribute("aria-hidden", "true");
+    }
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filterButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderFeatures(btn.dataset.category);
+      });
+    });
+
+    closeModalBtn.addEventListener("click", closeModal);
+    modalDoneBtn.addEventListener("click", closeModal);
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modalBackdrop.classList.contains("open")) {
+        closeModal();
+      }
+    });
+
+    renderFeatures();
+  </script>
+</body>
+</html>
